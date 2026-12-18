@@ -2,7 +2,18 @@
 // La clé Anthropic reste ici, jamais dans l'app. Aucune conversation n'est stockée par ce serveur.
 import Anthropic from '@anthropic-ai/sdk';
 
-interface Env { ANTHROPIC_API_KEY: string; APP_TOKEN: string }
+interface Env { ANTHROPIC_API_KEY: string }
+
+// Seuls les comptes Aurore connectés peuvent utiliser l'assistant : on vérifie leur session auprès de Supabase.
+// Adresse et clé publiques (les mêmes que dans l'app) : rien de secret ici.
+const SUPABASE_URL = 'https://antfgwqsdekndzmaofcq.supabase.co';
+const SUPABASE_CLE_PUBLIQUE = 'sb_publishable_nqT24gcYgyL7ogvjB68a7g_TSQRAF-s';
+async function connecte(req: Request): Promise<boolean> {
+  const auth = req.headers.get('authorization');
+  if (!auth?.startsWith('Bearer ')) return false;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_CLE_PUBLIQUE, authorization: auth } });
+  return r.ok;
+}
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 const SYSTEME = `Tu es l'assistant des proches dans Aurore, une app française de soutien autour des troubles des conduites alimentaires (TCA). Tu parles à des parents, conjoint·es, frères et sœurs, ami·es de quelqu'un qui vit un TCA. Beaucoup sont épuisés, inquiets, parfois en détresse.
@@ -34,8 +45,8 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     if (req.method !== 'POST') return json({ error: 'POST seulement' }, 405);
-    // shortcut: jeton partagé embarqué dans l'app, contournable ; passer à l'auth des comptes (Supabase) au lancement.
-    if (req.headers.get('x-aurore-token') !== env.APP_TOKEN) return json({ error: 'non autorisé' }, 401);
+    // shortcut: pas de limite par compte ; ajouter un plafond de messages par jour si l'usage s'emballe.
+    if (!(await connecte(req))) return json({ error: 'non autorisé' }, 401);
 
     let messages: Msg[];
     let memoire = '';

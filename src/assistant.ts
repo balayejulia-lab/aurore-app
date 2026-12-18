@@ -43,9 +43,8 @@ export function securiser(question: string, reponse: string): string {
 }
 
 type Message = { role: 'user' | 'assistant'; content: string };
-// shortcut: jeton partagé visible dans l'app ; remplacer par l'auth des comptes (Supabase) au lancement.
-const URL_IA = process.env.EXPO_PUBLIC_ASSISTANT_URL;
-const JETON = process.env.EXPO_PUBLIC_ASSISTANT_TOKEN ?? '';
+// Adresse du serveur de l'assistant (worker/). Il n'accepte que les comptes Aurore connectés.
+const URL_IA = process.env.EXPO_PUBLIC_ASSISTANT_URL || '';
 
 // Mémoire entre conversations : ce que le proche a confié dans ses autres échanges, du plus récent au plus ancien.
 // Seuls ses propres messages sont gardés (c'est sa situation qui compte), bornés pour rester léger.
@@ -66,7 +65,10 @@ export async function demander(historique: Message[], memoire = ''): Promise<str
   const dejaDit = historique.filter((m) => m.role === 'assistant').map((m) => m.content);
   if (URL_IA) {
     try {
-      const r = await fetch(URL_IA, { method: 'POST', headers: { 'content-type': 'application/json', 'x-aurore-token': JETON }, body: JSON.stringify({ messages: historique, memoire }) });
+      // Import ici : les vérifications Node (npm run check) chargent ce fichier sans le client Supabase.
+      const { supabase } = await import('./supabase');
+      const { data } = await supabase.auth.getSession();
+      const r = await fetch(URL_IA, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token ?? ''}` }, body: JSON.stringify({ messages: historique, memoire }) });
       const { texte } = (await r.json()) as { texte?: string };
       if (r.ok && texte) return securiser(question, texte);
     } catch {}
