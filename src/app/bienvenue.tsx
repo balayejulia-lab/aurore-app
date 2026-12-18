@@ -78,7 +78,7 @@ export default function Bienvenue() {
             </>
           )}
 
-          {etape === 3 && (
+          {etape === 3 && profil === 'patient' && (
             <>
               <View style={{ marginBottom: 40, alignItems: 'center' }}>
                 <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 1, borderColor: c.ring }}><Sparkles size={30} color="#F59E0B" /></View>
