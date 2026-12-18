@@ -1,7 +1,6 @@
 // Pages légales d'Aurore : la même source sert à l'app et aux pages du site (npm run pages-legales).
-// shortcut: à compléter avant la publication — remplacer les deux valeurs ci-dessous.
-export const EDITEUR = '[Prénom Nom]';
-export const CONTACT = '[adresse email de contact]';
+export const EDITEUR = 'Julia Balayé et Eliot Godot';
+export const CONTACT = 'balayejulia@gmail.com';
 export const MAJ = '18 décembre 2026';
 
 export type Section = { titre: string; paragraphes: string[] };
@@ -12,7 +11,7 @@ export const CONFIDENTIALITE: PageLegale = {
   intro: `Aurore est un espace de soutien pour les personnes qui traversent un trouble des conduites alimentaires et pour leurs proches. Ce que tu y écris est intime : on en prend soin. Cette page t'explique simplement ce qu'on garde, pourquoi, où, et comment tout effacer.`,
   sections: [
     { titre: 'Qui est responsable de tes données', paragraphes: [
-      `Aurore est éditée par ${EDITEUR}, qui est responsable du traitement de tes données. Pour toute question : ${CONTACT}.`,
+      `Aurore est éditée par ${EDITEUR}, co-fondateurs d'Aurore et responsables du traitement de tes données. Pour toute question : ${CONTACT}.`,
     ] },
     { titre: "Ce qu'Aurore enregistre", paragraphes: [
       `Ton compte : ton adresse email, ou l'identifiant que te donne Apple si tu te connectes avec Apple (Apple peut masquer ta vraie adresse). Ton mot de passe n'est jamais stocké en clair.`,
@@ -85,7 +84,7 @@ export const CONDITIONS: PageLegale = {
       `Ces conditions peuvent évoluer ; en cas de changement important, on te prévient dans l'app. Dernière mise à jour : ${MAJ}.`,
     ] },
     { titre: 'Mentions légales', paragraphes: [
-      `Éditeur : ${EDITEUR}. Contact : ${CONTACT}.`,
+      `Éditeurs : ${EDITEUR}. Contact : ${CONTACT}.`,
       `Hébergement des données : Supabase Inc., serveurs situés en Irlande (Union européenne).`,
       `Ces conditions sont soumises au droit français.`,
     ] },
