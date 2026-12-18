@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowLeft, Bell, Compass, Heart, HeartHandshake, LifeBuoy, Mail, Sparkles, Target, Users, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, Bell, Clapperboard, Compass, Gift, Heart, HeartHandshake, LifeBuoy, Mail, MessageCircleHeart, NotebookPen, Sparkles, Target, Users, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,16 @@ const FONCTIONS: [LucideIcon, string, string, string, string][] = [
   [Target, '#B45309', '#FFFBEB', 'Ton avenir, à ton rythme', "Note tes projets, tes passions, tes raisons d'avancer — petits pas après petits pas."],
   [Sparkles, '#BE123C', '#FFF1F2', "De l'inspiration chaque jour", 'Phrases, témoignages et images pour nourrir ton élan et te recentrer.'],
   [Users, '#7D34C5', '#F5E3E6', 'Un espace pour tes proches', "Des réponses fondées et des témoignages pour celles et ceux qui t'aiment."],
+  [LifeBuoy, '#0369A1', '#F0F9FF', 'Une présence rassurante', "Ressources d'urgence et contacts, toujours à portée quand tu en as besoin."],
+];
+
+// Côté proche : uniquement ce qui existe dans l'espace proche.
+const FONCTIONS_PROCHE: typeof FONCTIONS = [
+  [Sparkles, '#6D28D9', '#F5F3FF', "Un assistant qui connaît les TCA", "Pose tes questions quand tu veux : il t'aide à comprendre ce qu'elle ou il traverse et à t'adapter à votre situation."],
+  [Gift, '#B45309', '#FFFBEB', 'Une attention par jour', 'Des idées simples pour montrer ton soutien au quotidien, sans maladresse.'],
+  [MessageCircleHeart, '#BE123C', '#FFF1F2', 'Trouver les bons mots', 'Transforme ce que tu as envie de dire en phrases qui apaisent, sans accuser.'],
+  [Clapperboard, '#0F766E', '#F0FDFA', 'Des témoignages vrais', "Des histoires de proches et de personnes qui s'en sont sorties, pour garder espoir."],
+  [NotebookPen, '#047857', '#ECFDF5', 'Et toi, dans tout ça ?', 'Ton journal et ton humeur du jour, parce que prendre soin de toi compte aussi.'],
   [LifeBuoy, '#0369A1', '#F0F9FF', 'Une présence rassurante', "Ressources d'urgence et contacts, toujours à portée quand tu en as besoin."],
 ];
 
@@ -35,8 +45,10 @@ export default function Bienvenue() {
   };
   const choisir = (p: Profil) => { setProfil(p); setEtape(1); };
   const retour = () => setEtape((e) => e - 1);
-  // Patient : 1 lettre, 2 rappel, 3 bienvenue, 4 surnom, 5 notifications. Proche : 1 lettre, 2 prénom, 3 notifications.
-  const etapeNom = profil === 'proche' ? 2 : 4;
+  // Patient : 1 lettre, 2 rappel, 3 bienvenue, 4 surnom, 5 notifications. Proche : 1 lettre, 2 bienvenue, 3 prénom, 4 notifications.
+  const proche = profil === 'proche';
+  const etapeBienvenue = proche ? 2 : 3;
+  const etapeNom = etapeBienvenue + 1;
   const fin = etapeNom + 1;
 
   return (
@@ -78,15 +90,17 @@ export default function Bienvenue() {
             </>
           )}
 
-          {etape === 3 && profil === 'patient' && (
+          {etape === etapeBienvenue && profil && (
             <>
               <View style={{ marginBottom: 40, alignItems: 'center' }}>
                 <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 20, borderWidth: 1, borderColor: c.ring }}><Sparkles size={30} color="#F59E0B" /></View>
                 <H size={30} center>Bienvenue sur Aurore</H>
-                <T color={c.muted} center style={{ marginTop: 12 }}>Un espace doux et lumineux pour reconstruire, à ton rythme, après une épreuve liée aux troubles alimentaires. Ici, on parle d'avenir, de projets et de ce qui te fait tenir.</T>
+                <T color={c.muted} center style={{ marginTop: 12 }}>{proche
+                  ? "Un espace pour t'aider à accompagner quelqu'un qui traverse un trouble alimentaire, sans t'oublier en chemin."
+                  : "Un espace doux et lumineux pour reconstruire, à ton rythme, après une épreuve liée aux troubles alimentaires. Ici, on parle d'avenir, de projets et de ce qui te fait tenir."}</T>
               </View>
               <View style={{ gap: 16 }}>
-                {FONCTIONS.map(([Icone, col, fond, titre, texte]) => (
+                {(proche ? FONCTIONS_PROCHE : FONCTIONS).map(([Icone, col, fond, titre, texte]) => (
                   <View key={titre} style={{ flexDirection: 'row', gap: 16, padding: 20, borderRadius: 24, backgroundColor: c.surface, borderWidth: 1, borderColor: c.ring }}>
                     <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: fond, alignItems: 'center', justifyContent: 'center' }}><Icone size={20} color={col} /></View>
                     <View style={{ flex: 1 }}>
@@ -98,7 +112,7 @@ export default function Bienvenue() {
               </View>
               <Ambiance />
               <T size={12} lh={20} color={c.faint} center style={{ marginTop: 24 }}>Aurore t'accompagne et ne remplace pas un suivi médical ou psychologique. En cas de détresse, tu trouves des ressources d'urgence dans l'app.</T>
-              <Suivant titre="Commencer" onPress={() => setEtape(4)} />
+              <Suivant titre="Commencer" onPress={() => setEtape(etapeNom)} />
             </>
           )}
 
@@ -201,7 +215,6 @@ function Lettre({ proche, onBack, onContinue }: { proche: boolean; onBack: () =>
                 <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}><HeartHandshake size={17} color="#6D28D9" /></View>
                 <T size={14} lh={24} color={c.soft} style={{ flex: 1 }}>On n'est pas des professionnels de santé, mais on va t'aider du mieux qu'on peut, à chaque étape. Aurore ne remplace pas un avis médical ou psychologique — si tu as un doute sur une urgence, les ressources et contacts d'urgence sont toujours accessibles dans l'app.</T>
               </View>
-              <Ambiance />
             </>
           )}
           <Suivant titre="Continuer" onPress={onContinue} />
