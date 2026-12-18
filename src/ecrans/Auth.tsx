@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { ArrowLeft, KeyRound, Lock, Mail, Shield } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { useApp } from '@/store';
@@ -28,7 +28,7 @@ export function EcranAuth({ mode }: { mode: 'connexion' | 'inscription' }) {
   useEffect(() => { AppleAuthentication.isAvailableAsync().then(setApple, () => setApple(false)); }, []);
 
   // Un compte = un seul profil : s'il en a déjà un, on retrouve son côté (patient OU proche), sinon l'inscription.
-  const entrer = async (id: string) => { const p = await ouvrir(id); router.replace(p ? (`/${p}` as const) : '/bienvenue'); };
+  const entrer = async (id: string) => { Keyboard.dismiss(); const p = await ouvrir(id); router.replace(p ? (`/${p}` as const) : '/bienvenue'); };
   const essayer = async (f: () => Promise<void>) => {
     if (attente) return;
     setAttente(true); setErreur(''); setInfo('');

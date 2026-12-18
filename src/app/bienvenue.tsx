@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { ArrowLeft, Bell, Compass, Heart, HeartHandshake, LifeBuoy, Mail, Sparkles, Target, Users, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CO_FOUNDERS_LETTER_PARAGRAPHS } from '@/contenu/coFoundersLetter';
 import { FOUNDERS_LETTER_PARAGRAPHS } from '@/contenu/foundersLetter';
@@ -43,7 +42,8 @@ export default function Bienvenue() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingTop: insets.top + 32, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
-        <Animated.View key={etape} entering={FadeIn.duration(350)}>
+        {/* Pas d'animation d'entrée ici : sur iPhone, juste après la connexion, elle pouvait rester bloquée et laisser l'écran vide. */}
+        <View key={etape}>
           {etape === 0 && (
             <>
               <View style={{ marginBottom: 40 }}>
@@ -122,7 +122,7 @@ export default function Bienvenue() {
           {etape === fin && profil && (
             <Notifications proche={profil === 'proche'} onBack={retour} onContinue={() => terminer(profil)} />
           )}
-        </Animated.View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -189,7 +189,7 @@ function Lettre({ proche, onBack, onContinue }: { proche: boolean; onBack: () =>
           <T size={14} color={c.faint} center style={{ marginTop: 12, paddingVertical: 4 }} onPress={onContinue}>Continuer sans la lire</T>
         </View>
       ) : (
-        <Animated.View entering={FadeIn.duration(500)}>
+        <View>
           <Boite>
             {paragraphes.map((p, i) => (
               <T key={i} size={p.emphasis ? 18 : 15} weight={p.emphasis ? '500' : '400'} lh={p.emphasis ? 28 : 32} color={p.emphasis ? c.ink : c.soft}>{p.text}</T>
@@ -205,7 +205,7 @@ function Lettre({ proche, onBack, onContinue }: { proche: boolean; onBack: () =>
             </>
           )}
           <Suivant titre="Continuer" onPress={onContinue} />
-        </Animated.View>
+        </View>
       )}
     </>
   );
