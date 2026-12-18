@@ -47,6 +47,8 @@ function Navigation() {
         <Stack.Screen name="reglages" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="calendrier" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="liens" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="confidentialite" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="conditions" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </>
   );

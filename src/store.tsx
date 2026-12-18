@@ -28,7 +28,7 @@ type Donnees = {
   profil: Profil | null; surnom: string; partenaire: string | null; photos: string[]; fondHero: string;
   pages: Page[]; pin: string | null; verrouille: boolean; raisons: Raison[]; victoires: Victoire[];
   favoris: Favori[]; evenements: Evenement[]; contacts: Contact[]; motDoux: string; rappels: boolean;
-  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; _maj?: number; heureMatin?: string; conversations?: Conversation[];
+  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; _maj?: number; heureMatin?: string; conversations?: Conversation[]; consentement?: string;
 };
 const CLE = 'aurore-donnees-v2';
 const VIDE: Donnees = {
@@ -118,6 +118,8 @@ function useAppState() {
     /** Fixe le profil à la fin de l'inscription ; ne remplace jamais un profil déjà choisi. */
     choisirProfil: (p: Profil) => maj((x) => (x.profil ? x : { ...x, profil: p })),
     surnom: d.surnom, setSurnom: champ('surnom'),
+    /** Consentement explicite (RGPD art. 9) donné à la création de l'espace : date ISO. */
+    consentir: () => maj((x) => ({ ...x, consentement: x.consentement ?? new Date().toISOString() })),
     partenaire: d.partenaire, setPartenaire: champ('partenaire'),
     visites: 6,
     photos: d.photos, fondHero: d.fondHero, setFondHero: champ('fondHero'), rappels: d.rappels, setRappels: champ('rappels'), heureMatin: d.heureMatin ?? '07:00', setHeureMatin: champ('heureMatin'),

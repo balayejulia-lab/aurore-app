@@ -47,7 +47,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "check": "node scripts/check-assistant.ts"
+    "check": "node scripts/check-assistant.ts",
+    "pages-legales": "node scripts/pages-legales.ts"
   },
   "private": true
 }

@@ -106,8 +106,8 @@ export default function Reglages() {
         {proche && <EcranUrgence />}
 
         <Carte style={{ gap: 8 }}>
-          <T size={14} weight="500" color={c.ink}>Politique de confidentialité</T>
-          <T size={14} weight="500" color={c.ink}>Conditions générales d'utilisation</T>
+          <T size={14} weight="500" color={c.ink} onPress={() => router.push('/confidentialite')}>Politique de confidentialité</T>
+          <T size={14} weight="500" color={c.ink} onPress={() => router.push('/conditions')}>Conditions générales d'utilisation</T>
         </Carte>
 
         <Carte>

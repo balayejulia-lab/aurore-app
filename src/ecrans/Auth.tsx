@@ -152,7 +152,9 @@ export function EcranAuth({ mode }: { mode: 'connexion' | 'inscription' }) {
           <View style={{ flex: 1 }} />
           <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 }}>
             <Shield size={14} color={c.faint} />
-            <T size={12} lh={18} color={c.faint} style={{ flexShrink: 1 }}>En continuant, tu acceptes les conditions générales d'utilisation et la politique de confidentialité.</T>
+            <T size={12} lh={18} color={c.muted} style={{ flexShrink: 1 }}>En continuant, tu acceptes les{' '}
+              <T size={12} lh={18} color={c.ink} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/conditions')}>conditions d'utilisation</T> et la{' '}
+              <T size={12} lh={18} color={c.ink} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/confidentialite')}>politique de confidentialité</T>.</T>
           </View>
         </View>
       </ScrollView>

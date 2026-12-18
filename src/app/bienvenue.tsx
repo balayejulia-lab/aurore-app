@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowLeft, Bell, Clapperboard, Compass, Gift, Heart, HeartHandshake, LifeBuoy, Mail, MessageCircleHeart, NotebookPen, Sparkles, Target, Users, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, Bell, Check, Clapperboard, Compass, Gift, Heart, HeartHandshake, LifeBuoy, Mail, MessageCircleHeart, NotebookPen, Sparkles, Target, Users, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,15 +35,17 @@ export default function Bienvenue() {
   const [etape, setEtape] = useState(0);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [surnom, setSurnom] = useState('');
+  const [accord, setAccord] = useState(false);
   // Un compte qui a déjà choisi son côté ne repasse jamais par ce choix.
   useEffect(() => { if (app.profil) router.replace(`/${app.profil}`); }, [app.profil]);
 
   const terminer = (p: Profil) => {
+    app.consentir();
     app.choisirProfil(p);
     app.setSurnom(surnom.trim());
     router.replace(`/${p}`);
   };
-  const choisir = (p: Profil) => { setProfil(p); setEtape(1); };
+  const choisir = (p: Profil) => { if (!accord) return; setProfil(p); setEtape(1); };
   const retour = () => setEtape((e) => e - 1);
   // Patient : 1 lettre, 2 rappel, 3 bienvenue, 4 surnom, 5 notifications. Proche : 1 lettre, 2 bienvenue, 3 prénom, 4 notifications.
   const proche = profil === 'proche';
@@ -62,11 +64,20 @@ export default function Bienvenue() {
                 <H size={30} center>Pour t'accompagner au mieux</H>
                 <T color={c.muted} center style={{ marginTop: 12 }}>Indique qui tu es. Tu accèderas ensuite à l'espace fait pour toi.</T>
               </View>
-              <View style={{ gap: 20 }}>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: accord }} onPress={() => { tap(); setAccord((a) => !a); }}
+                style={{ marginBottom: 8, flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 16, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: accord ? c.ink : c.ring }}>
+                <View style={{ marginTop: 2, width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.ink, backgroundColor: accord ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  {accord && <Check size={14} color={c.bg} strokeWidth={3} />}
+                </View>
+                <T size={13} lh={20} weight="400" color={c.text} style={{ flex: 1 }}>
+                  J'accepte les <T size={13} lh={20} weight="600" color={c.ink} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/conditions')}>conditions d'utilisation</T> et qu'Aurore garde ce que j'y écris — qui peut concerner ma santé — pour faire fonctionner mon espace, comme l'explique la <T size={13} lh={20} weight="600" color={c.ink} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/confidentialite')}>politique de confidentialité</T>. Je peux tout effacer quand je veux.
+                </T>
+              </Pressable>
+              <T size={12} lh={18} color={c.muted} center style={{ marginBottom: 24 }}>{accord ? 'Ce choix oriente simplement ton espace.' : "Coche la case pour choisir ton espace. Si tu as moins de 15 ans, lis-la avec un de tes parents."}</T>
+              <View style={{ gap: 20, opacity: accord ? 1 : 0.55 }}>
                 <CarteChoix Icone={Heart} fond="#F0FDFA" couleur="#0F766E" titre="Je reprends ma vie en main" texte="Je vis cette épreuve et je veux avancer vers mes projets et mon avenir." onPress={() => choisir('patient')} />
                 <CarteChoix Icone={Users} fond={c.av100} couleur={c.av700} titre="Je suis un proche" texte="J'accompagne une personne atteinte et je veux l'aider au mieux, au quotidien." onPress={() => choisir('proche')} />
               </View>
-              <T size={12} color={c.faint} center style={{ marginTop: 32 }}>Ce choix oriente simplement ton espace. Tu pourras le personnaliser ensuite.</T>
             </>
           )}
 
