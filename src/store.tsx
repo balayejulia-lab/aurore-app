@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { supabase } from './supabase';
 import { clair, sombre } from './theme';
 
-// shortcut: tout vit en mémoire (beta sans serveur) ; Supabase remplacera ce store après validation.
+// Les données de chaque compte vivent sur le téléphone (accès immédiat, même hors connexion)
+// et sont copiées sur le serveur Aurore pour les retrouver sur un autre téléphone.
 export type Profil = 'patient' | 'proche';
 export type Ambiance = 'system' | 'light' | 'dark';
 export type Favori = { id: string; type: string; texte: string; auteur?: string; resume?: string; lien?: string };
@@ -26,9 +28,9 @@ type Donnees = {
   profil: Profil | null; surnom: string; partenaire: string | null; photos: string[]; fondHero: string;
   pages: Page[]; pin: string | null; verrouille: boolean; raisons: Raison[]; victoires: Victoire[];
   favoris: Favori[]; evenements: Evenement[]; contacts: Contact[]; motDoux: string; rappels: boolean;
-  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; heureMatin?: string; conversations?: Conversation[];
+  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; _maj?: number; heureMatin?: string; conversations?: Conversation[];
 };
-const CLE = 'aurore-donnees-v1';
+const CLE = 'aurore-donnees-v2';
 const VIDE: Donnees = {
   profil: null, surnom: '', partenaire: null, photos: [], fondHero: '#eef4f0', pages: [], pin: null, verrouille: false,
   raisons: [], victoires: [], favoris: [], evenements: [], contacts: [], motDoux: '', rappels: true, objectifs: [], envies: [], scene: null,
@@ -43,16 +45,51 @@ function useAppState() {
   const d = (compte && comptes[compte]) || VIDE;
   const [pret, setPret] = useState(false);
 
-  // Sauvegarde sur le téléphone : les comptes et leurs données survivent à la fermeture de l'app.
-  // shortcut: stockage local non chiffré, suffisant pour la beta ; passer au chiffré + Supabase au lancement.
-  useEffect(() => {
-    AsyncStorage.getItem(CLE).then((brut) => {
-      if (brut) { try { const v = JSON.parse(brut); setComptes(v.comptes ?? {}); setCompte(v.compte ?? null); setAmbiance(v.ambiance ?? 'system'); } catch {} }
-    }).finally(() => setPret(true));
-  }, []);
-  useEffect(() => { if (pret) AsyncStorage.setItem(CLE, JSON.stringify({ comptes, compte, ambiance })).catch(() => {}); }, [pret, comptes, compte, ambiance]);
+  const charges = useRef(new Set<string>());
+  const comptesRef = useRef(comptes);
+  comptesRef.current = comptes;
 
-  const maj = (f: (x: Donnees) => Donnees) => { if (compte) setComptes((m) => ({ ...m, [compte]: f(m[compte] ?? VIDE) })); };
+  // Récupère les données du compte sur le serveur. La version la plus récente gagne (téléphone ou serveur).
+  // shortcut: « le plus récent gagne » sur tout le compte ; fusionner champ par champ si deux téléphones écrivent en même temps.
+  const charger = async (id: string): Promise<Profil | null> => {
+    const { data: ligne } = await supabase.from('donnees').select('data').eq('user_id', id).maybeSingle();
+    const distant = ligne?.data as Donnees | undefined;
+    const local = comptesRef.current[id];
+    const garde = distant && (distant._maj ?? 0) >= (local?._maj ?? 0) ? { ...VIDE, ...distant } : local ?? VIDE;
+    setComptes((m) => ({ ...m, [id]: garde }));
+    charges.current.add(id);
+    return garde.profil;
+  };
+
+  // Au lancement : les données du téléphone tout de suite, puis la session et le serveur.
+  useEffect(() => {
+    (async () => {
+      try {
+        const brut = await AsyncStorage.getItem(CLE);
+        if (brut) { const v = JSON.parse(brut); setComptes(v.comptes ?? {}); setAmbiance(v.ambiance ?? 'system'); }
+      } catch {}
+      const { data } = await supabase.auth.getSession();
+      const id = data.session?.user.id ?? null;
+      setCompte(id);
+      setPret(true);
+      if (id) charger(id).catch(() => {});
+    })();
+    const { data: ecoute } = supabase.auth.onAuthStateChange((evenement) => { if (evenement === 'SIGNED_OUT') setCompte(null); });
+    return () => ecoute.subscription.unsubscribe();
+  }, []);
+  useEffect(() => { if (pret) AsyncStorage.setItem(CLE, JSON.stringify({ comptes, ambiance })).catch(() => {}); }, [pret, comptes, ambiance]);
+
+  // Envoi au serveur 1,5 s après la dernière modification (jamais avant d'avoir lu la version du serveur).
+  const donneesCompte = compte ? comptes[compte] : undefined;
+  useEffect(() => {
+    if (!compte || !donneesCompte || !charges.current.has(compte)) return;
+    const t = setTimeout(() => {
+      supabase.from('donnees').upsert({ user_id: compte, data: donneesCompte, updated_at: new Date().toISOString() }).then(() => {}, () => {});
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [compte, donneesCompte]);
+
+  const maj = (f: (x: Donnees) => Donnees) => { if (compte) setComptes((m) => ({ ...m, [compte]: { ...f(m[compte] ?? VIDE), _maj: Date.now() } })); };
   const champ = <K extends keyof Donnees>(k: K) => (v: Maj<Donnees[K]>) =>
     maj((x) => ({ ...x, [k]: typeof v === 'function' ? (v as (a: Donnees[K]) => Donnees[K])(x[k]) : v }));
   const liste = <K extends keyof Donnees>(k: K, f: (l: Donnees[K]) => Donnees[K]) => maj((x) => ({ ...x, [k]: f(x[k]) }));
@@ -64,10 +101,19 @@ function useAppState() {
   return {
     pret, c, nuit, ambiance, setAmbiance,
     connecte: !!compte,
-    existe: (id: string) => !!comptes[id],
-    /** Ouvre (ou crée) le compte et renvoie son profil, s'il en a déjà un. */
-    ouvrirCompte: (id: string): Profil | null => { setComptes((m) => (m[id] ? m : { ...m, [id]: VIDE })); setCompte(id); return comptes[id]?.profil ?? null; },
-    deconnecter: () => setCompte(null),
+    /** Après une connexion réussie : charge le compte et renvoie son profil, s'il en a déjà un. */
+    entrer: async (id: string): Promise<Profil | null> => { const p = await charger(id).catch(() => comptes[id]?.profil ?? null); setCompte(id); return p; },
+    deconnecter: async () => { await supabase.auth.signOut().catch(() => {}); setCompte(null); },
+    /** Supprime le compte et toutes ses données, sur le serveur et sur le téléphone. */
+    supprimerCompte: async (): Promise<boolean> => {
+      const { error } = await supabase.rpc('supprimer_mon_compte');
+      if (error) return false;
+      const id = compte;
+      await supabase.auth.signOut().catch(() => {});
+      setCompte(null);
+      if (id) setComptes((m) => { const { [id]: _, ...reste } = m; return reste; });
+      return true;
+    },
     profil: d.profil,
     /** Fixe le profil à la fin de l'inscription ; ne remplace jamais un profil déjà choisi. */
     choisirProfil: (p: Profil) => maj((x) => (x.profil ? x : { ...x, profil: p })),

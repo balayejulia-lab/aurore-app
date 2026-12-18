@@ -8,7 +8,7 @@ import { EcranUrgence } from '@/ecrans/Urgence';
 import { HEURES_MATIN } from '@/matin';
 import { autoriser } from '@/notifications';
 import { useApp } from '@/store';
-import { Bulle, Carte, ChoixAmbiance, Ecran, H, LienRetour, T, t, tap } from '@/ui';
+import { Bulle, Carte, ChoixAmbiance, confirmer, Ecran, H, LienRetour, T, t, tap } from '@/ui';
 
 export default function Reglages() {
   const app = useApp();
@@ -19,7 +19,14 @@ export default function Reglages() {
   const [lettre, setLettre] = useState(false);
   const paragraphes = proche ? CO_FOUNDERS_LETTER_PARAGRAPHS : FOUNDERS_LETTER_PARAGRAPHS;
 
-  const sortir = () => { app.deconnecter(); router.replace('/connexion'); };
+  const sortir = async () => { await app.deconnecter(); router.replace('/connexion'); };
+  const [suppression, setSuppression] = useState('');
+  // Exigé par Apple : on peut supprimer son compte depuis l'app. Tout est effacé côté serveur (données comprises).
+  const supprimer = () => confirmer('Supprimer ton compte ?', 'Ton compte et tout ce que tu as écrit dans Aurore seront effacés pour de bon. On ne pourra pas les récupérer.', 'Garder mon compte', async () => {
+    setSuppression('Suppression en cours…');
+    if (await app.supprimerCompte()) return router.replace('/connexion');
+    setSuppression("La suppression n'a pas marché. Vérifie ta connexion internet et réessaie.");
+  });
   // Alert à plusieurs boutons n'existe pas dans l'aperçu navigateur : simple confirmation à la place.
   const deconnexion = () => Platform.OS === 'web' ? (window.confirm('Te déconnecter ?') && sortir()) : Alert.alert('Te déconnecter ?', 'Tu pourras te reconnecter à tout moment avec ton compte.', [
     { text: 'Rester connecté·e', style: 'cancel' },
@@ -109,7 +116,8 @@ export default function Reglages() {
             <Pressable onPress={() => { tap(); deconnexion(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 999, backgroundColor: c.surface, borderWidth: 1, borderColor: c.ring }}>
               <LogOut size={16} color={c.text} /><T size={14} weight="600" color={c.text}>{t('nav.logout')}</T>
             </Pressable>
-            <T size={12} color={c.faint} style={{ textDecorationLine: 'underline' }} onPress={() => Alert.alert(t('settings.deleteAccount'), 'Dans la beta, il n’y a pas encore de vrai compte à supprimer.')}>{t('settings.deleteAccount')}</T>
+            <T size={12} color={c.muted} style={{ textDecorationLine: 'underline' }} onPress={() => { tap(); supprimer(); }}>{t('settings.deleteAccount')}</T>
+            {!!suppression && <T size={13} color={c.muted}>{suppression}</T>}
           </View>
         </Carte>
       </View>
