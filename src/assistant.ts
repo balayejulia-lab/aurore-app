@@ -1,4 +1,5 @@
-// Assistant des proches : vraie IA via notre serveur (worker/), sinon réponses pré-écrites hors ligne.
+// Assistant des proches : réponses pré-écrites, choisies sur le téléphone.
+// (Une IA via worker/ reste possible plus tard si EXPO_PUBLIC_ASSISTANT_URL est défini — non utilisé.)
 
 const DETRESSE = /suicid|mourir|en finir|me tuer|se tuer|plus envie de vivre|disparaître|danger/i;
 const CHIFFRES_CORPS = /poids|kilo|\bkg\b|calorie|imc|maigr|grossi|mensuration|combien.*mang/i;

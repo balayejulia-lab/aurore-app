@@ -1,6 +1,6 @@
-import { Brain, Lightbulb, ChevronDown, ChevronUp, Heart, History, Send, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
+import { Brain, Lightbulb, Phone, ChevronDown, ChevronUp, Heart, History, Send, Sparkles, SquarePen, Trash2, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
@@ -8,7 +8,8 @@ import { demander, souvenirs } from '@/assistant';
 import { nid, useApp, type Message as Msg } from '@/store';
 import { BoutonAide, confirmer, H, T, tap } from '@/ui';
 
-// Assistant des proches du site : vraie IA via worker/, réponses pré-écrites si hors ligne.
+// Assistant des proches : réponses préparées à l'avance par l'équipe (pas d'IA en direct),
+// avec, toujours visibles, les numéros pour parler à une vraie personne.
 const SUGGESTIONS = [
   "Que dire, et ne pas dire, à mon enfant aujourd'hui ?",
   "Comment se sent cette personne mentalement, même quand le moral s'améliore ?",
@@ -17,7 +18,51 @@ const SUGGESTIONS = [
   'Comment prendre soin de moi en tant que proche ?',
   "Où trouver de l'aide professionnelle pour cette personne et pour nous ?",
 ];
-const AVERTISSEMENT = "Cet assistant est informatif et ne remplace pas un avis médical. En cas d'urgence, appelle le 15 (ou le 3114, ligne Nationale de prévention du suicide).";
+const AVERTISSEMENT = "Réponses préparées à l'avance par l'équipe d'Aurore : ce n'est ni une IA, ni un avis médical. En cas d'urgence, appelle le 15 ou le 3114.";
+
+// Lignes d'écoute tenues par de vraies personnes (numéros vérifiés).
+const ECOUTE = [
+  { numero: '09 69 325 900', tel: '0969325900', nom: 'Anorexie Boulimie Info Écoute', detail: 'Écoute les personnes concernées et leurs proches' },
+  { numero: '3114', tel: '3114', nom: 'Prévention du suicide', detail: 'Gratuit, 24h/24, 7j/7' },
+  { numero: '15', tel: '15', nom: 'Urgence médicale (SAMU)', detail: 'Ou le 112 depuis l\'étranger' },
+];
+
+function appeler(tel: string) {
+  tap();
+  Linking.openURL(`tel:${tel}`).catch(() => {});
+}
+
+// « Besoin d'une réponse plus humaine ? » : les numéros, appelables d'un toucher.
+function ParlerAQuelquun({ compact }: { compact?: boolean }) {
+  const { c } = useApp();
+  if (compact) {
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 8 }}>
+        <T size={12} color={c.muted}>Parler à quelqu'un :</T>
+        {ECOUTE.slice(0, 2).map((l) => (
+          <Pressable key={l.tel} accessibilityRole="button" accessibilityLabel={`Appeler ${l.nom}, ${l.numero}`} onPress={() => appeler(l.tel)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: c.av50 }}>
+            <Phone size={12} color={c.av700} /><T size={12} weight="600" color={c.av700}>{l.numero}</T>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={{ alignSelf: 'stretch', borderRadius: 20, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, padding: 16, gap: 10 }}>
+      <T size={15} weight="700" color={c.text}>Besoin d'une réponse plus humaine ?</T>
+      <T size={13} lh={20} color={c.muted}>Ces réponses sont écrites à l'avance et ne connaissent pas ton histoire. Pour parler de ta situation à une vraie personne :</T>
+      {ECOUTE.map((l) => (
+        <Pressable key={l.tel} accessibilityRole="button" accessibilityLabel={`Appeler ${l.nom}, ${l.numero}`} onPress={() => appeler(l.tel)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, backgroundColor: c.av50, paddingHorizontal: 14, paddingVertical: 10 }}>
+          <Phone size={16} color={c.av700} />
+          <View style={{ flexShrink: 1 }}>
+            <T size={15} weight="700" color={c.av700}>{l.numero}</T>
+            <T size={12} color={c.av700}>{l.nom} · {l.detail}</T>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 
 // Rend le **gras** des réponses comme sur le site.
 function Markdown({ texte, color }: { texte: string; color: string }) {
@@ -86,11 +131,11 @@ export default function Assistant() {
       {!vide && (
         <View style={{ alignItems: 'center', paddingHorizontal: 16 }}>
           <Pressable onPress={() => setMemoire(!memoire)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: c.av50 }}>
-            <Brain size={13} color={c.av700} /><T size={12} weight="600" color={c.av700}>Ce dont il se souvient</T>{memoire ? <ChevronUp size={13} color={c.av700} /> : <ChevronDown size={13} color={c.av700} />}
+            <Brain size={13} color={c.av700} /><T size={12} weight="600" color={c.av700}>Tes questions</T>{memoire ? <ChevronUp size={13} color={c.av700} /> : <ChevronDown size={13} color={c.av700} />}
           </Pressable>
           {memoire && (
             <Animated.View entering={FadeIn} style={{ alignSelf: 'stretch', marginTop: 8, borderRadius: 16, backgroundColor: c.av50, padding: 16, borderWidth: 1, borderColor: c.av100 }}>
-              <T size={14} lh={24} color={c.soft}>Il se souvient de {convs.length > 1 ? `tes ${convs.length} conversations` : 'cette conversation'}, pour mieux comprendre ta situation. Ici, tu m'as parlé de : {messages.filter((m) => m.role === 'user').map((m) => m.content).join(' · ')}</T>
+              <T size={14} lh={24} color={c.soft}>Gardé dans ton espace{convs.length > 1 ? ` (${convs.length} conversations)` : ''}, pour éviter de te redire la même chose. Ici, tu as demandé : {messages.filter((m) => m.role === 'user').map((m) => m.content).join(' · ')}</T>
               <Pressable onPress={() => confirmer('Oublier cette conversation ?', "L'assistant ne s'en souviendra plus.", 'La garder', () => { setConvs((l) => l.filter((x) => x.id !== courante)); setCourante(null); setMemoire(false); })} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Trash2 size={13} color="#E11D48" /><T size={12} weight="600" color="#E11D48">Oublier cette conversation</T>
               </Pressable>
@@ -105,7 +150,7 @@ export default function Assistant() {
             <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.av50, alignItems: 'center', justifyContent: 'center' }}><Sparkles size={24} color={c.av700} /></View>
             <View style={{ alignItems: 'center' }}>
               <H size={20}>Une question ?</H>
-              <T size={14} color={c.muted} center style={{ marginTop: 4 }}>S'appuie sur des sources médicales et des témoignages · se souvient de vos échanges</T>
+              <T size={14} color={c.muted} center style={{ marginTop: 4 }}>Des réponses préparées à l'avance par l'équipe d'Aurore, à partir de sources médicales et de témoignages</T>
             </View>
             <View style={{ alignSelf: 'stretch' }}>
               {barre(true)}
@@ -127,7 +172,8 @@ export default function Assistant() {
                 </Pressable>
               )}
             </View>
-            <T size={11} lh={16} color={c.faint} center style={{ marginTop: 24 }}>{AVERTISSEMENT}</T>
+            <ParlerAQuelquun />
+            <T size={11} lh={16} color={c.faint} center>{AVERTISSEMENT}</T>
           </ScrollView>
         ) : (
           <>
@@ -156,7 +202,8 @@ export default function Assistant() {
             </ScrollView>
             <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
               {barre()}
-              <T size={11} lh={16} color={c.faint} center style={{ marginTop: 8 }}>{AVERTISSEMENT}</T>
+              <ParlerAQuelquun compact />
+              <T size={11} lh={16} color={c.faint} center style={{ marginTop: 6 }}>{AVERTISSEMENT}</T>
             </View>
           </>
         )}

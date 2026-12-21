@@ -20,7 +20,7 @@ const FONCTIONS: [LucideIcon, string, string, string, string][] = [
 
 // Côté proche : uniquement ce qui existe dans l'espace proche.
 const FONCTIONS_PROCHE: typeof FONCTIONS = [
-  [Sparkles, '#6D28D9', '#F5F3FF', "Un assistant qui connaît les TCA", "Pose tes questions quand tu veux : il t'aide à comprendre ce qu'elle ou il traverse et à t'adapter à votre situation."],
+  [Sparkles, '#6D28D9', '#F5F3FF', "Des réponses à tes questions", "Des réponses préparées par l'équipe d'Aurore pour comprendre ce qu'elle ou il traverse, et les numéros pour parler à une vraie personne."],
   [Gift, '#B45309', '#FFFBEB', 'Une attention par jour', 'Des idées simples pour montrer ton soutien au quotidien, sans maladresse.'],
   [MessageCircleHeart, '#BE123C', '#FFF1F2', 'Trouver les bons mots', 'Transforme ce que tu as envie de dire en phrases qui apaisent, sans accuser.'],
   [Clapperboard, '#0F766E', '#F0FDFA', 'Des témoignages vrais', "Des histoires de proches et de personnes qui s'en sont sorties, pour garder espoir."],

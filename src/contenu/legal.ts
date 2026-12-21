@@ -1,7 +1,7 @@
 // Pages légales d'Aurore : la même source sert à l'app et aux pages du site (npm run pages-legales).
 export const EDITEUR = 'Julia Balayé et Eliot Godot';
 export const CONTACT = 'balayejulia@gmail.com';
-export const MAJ = '18 décembre 2026';
+export const MAJ = '21 décembre 2026';
 
 export type Section = { titre: string; paragraphes: string[] };
 export type PageLegale = { titre: string; intro: string; sections: Section[] };
@@ -25,11 +25,10 @@ export const CONFIDENTIALITE: PageLegale = {
     ] },
     { titre: 'Pourquoi', paragraphes: [
       `Uniquement pour faire fonctionner Aurore : garder ton espace, le retrouver si tu changes de téléphone, et te proposer les fonctionnalités que tu utilises. Les notifications (petit mot du matin, rappels) sont programmées directement sur ton téléphone.`,
-      `Assistant des proches : quand tu lui écris, ton message et le fil de la conversation (avec un court résumé de vos échanges précédents, pour qu'il s'en souvienne) sont envoyés pour générer sa réponse. Évite d'y écrire le nom complet ou des informations permettant d'identifier la personne que tu accompagnes.`,
+      `Assistant des proches : tes questions ne sont envoyées à aucune intelligence artificielle. Les réponses sont choisies directement sur ton téléphone, parmi des réponses préparées à l'avance par l'équipe d'Aurore. Tes conversations sont gardées dans ton espace, comme le reste, pour que tu les retrouves. Évite d'y écrire le nom complet ou des informations permettant d'identifier la personne que tu accompagnes.`,
     ] },
     { titre: 'Où sont tes données', paragraphes: [
       `Ton espace est hébergé par Supabase, sur des serveurs situés en Irlande (Union européenne). Chaque compte n'a accès qu'à ses propres données.`,
-      `Les messages de l'assistant des proches transitent par Cloudflare et sont traités par Anthropic (modèle Claude), aux États-Unis, uniquement pour produire la réponse. Anthropic n'utilise pas ces messages pour entraîner ses modèles. Ce transfert hors de l'Union européenne est encadré par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne).`,
       `Si tu te connectes avec Apple, Apple vérifie ton identité selon sa propre politique de confidentialité.`,
     ] },
     { titre: 'Combien de temps', paragraphes: [
@@ -65,7 +64,7 @@ export const CONDITIONS: PageLegale = {
       `Aurore est ouverte à tous les âges. Avant 15 ans, ton espace doit être créé avec l'accord d'un de tes parents.`,
     ] },
     { titre: "L'assistant des proches", paragraphes: [
-      `Ses réponses sont générées automatiquement par une intelligence artificielle. Elles sont pensées pour être prudentes et bienveillantes, mais elles peuvent contenir des erreurs : elles ne remplacent pas l'avis d'un professionnel, et ne doivent pas servir à prendre une décision médicale.`,
+      `Ses réponses ont été écrites à l'avance par l'équipe d'Aurore, à partir de sources médicales et de témoignages. Ce n'est pas une intelligence artificielle et elles ne connaissent pas ta situation : elles ne remplacent pas l'avis d'un professionnel, et ne doivent pas servir à prendre une décision médicale. Pour parler à une vraie personne, l'assistant affiche des numéros d'écoute (dont le 09 69 325 900, Anorexie Boulimie Info Écoute, et le 3114).`,
       `Il ne donne jamais de chiffres de poids ou de calories, et oriente vers l'aide d'urgence dès qu'une situation semble grave.`,
     ] },
     { titre: 'Les témoignages', paragraphes: [
