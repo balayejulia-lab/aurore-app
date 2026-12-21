@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, 
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
-import { demander, souvenirs } from '@/assistant';
+import { demander, souvenirs, type Moment, type Qui, type Situation } from '@/assistant';
 import { nid, useApp, type Message as Msg } from '@/store';
 import { BoutonAide, confirmer, H, T, tap } from '@/ui';
 
@@ -75,6 +75,45 @@ function Markdown({ texte, color }: { texte: string; color: string }) {
   );
 }
 
+const QUI: [Qui, string][] = [['enfant', 'Ton enfant'], ['partenaire', 'Ton ou ta partenaire'], ['ami', 'Un·e ami·e ou un autre proche']];
+const MOMENT: [Moment, string][] = [['avant', 'Pas encore de suivi'], ['soins', 'Soins en cours'], ['difficile', 'Période difficile ou rechute']];
+
+// Deux questions à boutons pour nuancer les réponses préparées. Tout est facultatif.
+function ChoixSituation({ initiale, fini }: { initiale?: Situation; fini: (s: Situation) => void }) {
+  const { c } = useApp();
+  const [qui, setQui] = useState<Qui | undefined>(initiale?.qui);
+  const [moment, setMoment] = useState<Moment | undefined>(initiale?.moment);
+  const puce = <K extends string>(cle: K, label: string, actif: boolean, choisir: (k: K | undefined) => void) => (
+    <Pressable key={cle} accessibilityRole="button" accessibilityState={{ selected: actif }} onPress={() => { tap(); choisir(actif ? undefined : cle); }}
+      style={{ maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: actif ? c.av700 : c.line, backgroundColor: actif ? c.av700 : c.surface }}>
+      <T size={13} weight="600" color={actif ? '#FFFFFF' : c.av700} center style={{ flexShrink: 1 }}>{label}</T>
+    </Pressable>
+  );
+  return (
+    <View style={{ alignSelf: 'stretch', borderRadius: 20, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, padding: 16, gap: 12 }}>
+      <T size={13} lh={20} color={c.muted}>Pour des réponses plus proches de ta situation (facultatif, modifiable quand tu veux) :</T>
+      <T size={14} weight="700" color={c.text}>Qui accompagnes-tu ?</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{QUI.map(([k, l]) => puce(k, l, qui === k, setQui))}</View>
+      <T size={14} weight="700" color={c.text}>Où en êtes-vous en ce moment ?</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{MOMENT.map(([k, l]) => puce(k, l, moment === k, setMoment))}</View>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 4 }}>
+        <Pressable accessibilityRole="button" onPress={() => { tap(); fini({ passe: true }); }} style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+          <T size={13} weight="600" color={c.muted}>Passer</T>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => { tap(); fini(qui || moment ? { qui, moment } : { passe: true }); }} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: c.av700 }}>
+          <T size={13} weight="700" color="#FFFFFF">C'est noté</T>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// Rappel discret de la situation choisie, avec « Modifier ».
+function resumeSituation(s?: Situation) {
+  const morceaux = [QUI.find(([k]) => k === s?.qui)?.[1], MOMENT.find(([k]) => k === s?.moment)?.[1]].filter(Boolean);
+  return morceaux.length ? morceaux.join(' · ') : 'Non précisée';
+}
+
 export default function Assistant() {
   const app = useApp();
   const { c } = app;
@@ -87,6 +126,9 @@ export default function Assistant() {
   const [memoire, setMemoire] = useState(false);
   const [historique, setHistorique] = useState(false);
   const [idees, setIdees] = useState(false);
+  const [situationOuverte, setSituationOuverte] = useState(false);
+  const choixSituation = !app.situation || situationOuverte;
+  const noterSituation = (x: Situation) => { app.setSituation(x); setSituationOuverte(false); };
   const premiere = !app.assistantUtilise;
   const scroll = useRef<ScrollViewInstance>(null);
   const conv = convs.find((x) => x.id === courante);
@@ -103,7 +145,7 @@ export default function Assistant() {
     ajout({ role: 'user', content: texte, id: nid() });
     setCourante(id);
     const historique = [...(convs.find((x) => x.id === id)?.messages ?? []), { role: 'user' as const, content: texte }].map(({ role, content }) => ({ role, content }));
-    demander(historique, souvenirs(convs, id)).then((r) => { ajout({ role: 'assistant', content: r, id: nid() }); setEcrit(false); });
+    demander(historique, souvenirs(convs, id), app.situation).then((r) => { ajout({ role: 'assistant', content: r, id: nid() }); setEcrit(false); });
   };
 
   const barre = (centre?: boolean) => (
@@ -152,6 +194,11 @@ export default function Assistant() {
               <H size={20}>Une question ?</H>
               <T size={14} color={c.muted} center style={{ marginTop: 4 }}>Des réponses préparées à l'avance par l'équipe d'Aurore, à partir de sources médicales et de témoignages</T>
             </View>
+            {choixSituation ? <ChoixSituation initiale={app.situation} fini={noterSituation} /> : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Modifier ta situation" onPress={() => { tap(); setSituationOuverte(true); }} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
+                <T size={12} color={c.muted}>Ta situation : {resumeSituation(app.situation)} ·</T><T size={12} weight="600" color={c.av700}>Modifier</T>
+              </Pressable>
+            )}
             <View style={{ alignSelf: 'stretch' }}>
               {barre(true)}
               {/* Questions proposées d'office la 1re fois seulement, ensuite sur demande. */}

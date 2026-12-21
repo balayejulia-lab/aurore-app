@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import type { Situation } from './assistant';
 import { supabase } from './supabase';
 import { clair, sombre } from './theme';
 
@@ -28,7 +29,7 @@ type Donnees = {
   profil: Profil | null; surnom: string; partenaire: string | null; photos: string[]; fondHero: string;
   pages: Page[]; pin: string | null; verrouille: boolean; raisons: Raison[]; victoires: Victoire[];
   favoris: Favori[]; evenements: Evenement[]; contacts: Contact[]; motDoux: string; rappels: boolean;
-  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; _maj?: number; heureMatin?: string; conversations?: Conversation[]; consentement?: string;
+  objectifs: Objectif[]; envies: Envie[]; scene: string | null; assistantUtilise?: boolean; _maj?: number; heureMatin?: string; conversations?: Conversation[]; consentement?: string; situation?: Situation;
 };
 const CLE = 'aurore-donnees-v2';
 const VIDE: Donnees = {
@@ -152,6 +153,7 @@ function useAppState() {
     motDoux: d.motDoux, setMotDoux: champ('motDoux'),
     objectifs: d.objectifs, scene: d.scene, setScene: champ('scene'),
     assistantUtilise: !!d.assistantUtilise, setAssistantUtilise: champ('assistantUtilise'),
+    situation: d.situation, setSituation: champ('situation'),
     conversations: d.conversations ?? [], setConversations: (f: (l: Conversation[]) => Conversation[]) => maj((x) => ({ ...x, conversations: f(x.conversations ?? []) })),
     ajouterObjectif: (title: string) => liste('objectifs', (l) => [{ id: nid(), title, completed: false, steps: [] }, ...l]),
     basculerObjectif: (id: string) => majObjectif(id, (o) => ({ ...o, completed: !o.completed })),

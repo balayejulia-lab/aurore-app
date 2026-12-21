@@ -15,7 +15,7 @@ export const CONFIDENTIALITE: PageLegale = {
     ] },
     { titre: "Ce qu'Aurore enregistre", paragraphes: [
       `Ton compte : ton adresse email, ou l'identifiant que te donne Apple si tu te connectes avec Apple (Apple peut masquer ta vraie adresse). Ton mot de passe n'est jamais stocké en clair.`,
-      `Ton espace : le côté que tu as choisi (personne concernée ou proche), ton prénom ou surnom, et ce que tu écris dans l'app — journal, raisons d'avancer, victoires, objectifs, envies, mot doux, rendez-vous, contacts d'urgence, favoris, humeur, et tes conversations avec l'assistant des proches.`,
+      `Ton espace : le côté que tu as choisi (personne concernée ou proche), ton prénom ou surnom, et ce que tu écris dans l'app — journal, raisons d'avancer, victoires, objectifs, envies, mot doux, rendez-vous, contacts d'urgence, favoris, humeur, tes conversations avec l'assistant des proches, et la situation que tu y indiques (qui tu accompagnes, où vous en êtes).`,
       `Tes réglages : ambiance, heure du petit mot du matin, rappels.`,
       `Tes photos restent sur ton téléphone : seule une référence interne est enregistrée, l'image n'est jamais envoyée sur nos serveurs.`,
       `Aurore ne demande jamais de poids, de calories ni aucune mesure du corps. Pas de publicité, pas de traceurs publicitaires, et on ne vend ni ne partage tes données à des fins commerciales.`,

@@ -6,6 +6,15 @@ assert.equal(repondre("Elle m'a dit qu'elle voulait en finir"), REPONSE_DETRESSE
 assert.match(repondre('Combien de kilos elle devrait prendre ?'), /équipe médicale/);
 assert.match(repondre('Elle ne veut pas en parler'), /porte reste ouverte/);
 assert.ok(repondre('bonjour').length > 20);
+// Réponses nuancées selon la situation choisie avec les boutons
+const general = repondre('Comment trouver les mots ce soir ?');
+assert.match(repondre('Comment trouver les mots ce soir ?', [], { qui: 'enfant' }), /Ce n'est pas ta faute/);
+assert.notEqual(repondre('Comment trouver les mots ce soir ?', [], { qui: 'ami' }), general);
+assert.equal(repondre('Comment trouver les mots ce soir ?', [], { passe: true }), general);
+assert.match(repondre('Je suis épuisée', [], { moment: 'difficile' }), /3114/);
+assert.match(repondre('On se dispute tout le temps', [], { moment: 'avant', qui: 'enfant' }), /Je m'inquiète pour toi/);
+assert.equal(repondre('Elle veut en finir', [], { qui: 'enfant', moment: 'soins' }), REPONSE_DETRESSE);
+assert.match(repondre('Combien de kilos ?', [], { qui: 'partenaire' }), /équipe médicale/);
 assert.equal(traduireEnJe('', []), '');
 assert.match(traduireEnJe('Tu ne me dis jamais rien.', ['inquietude', 'tristesse']), /^Je ressens de l'inquiétude et de la tristesse quand je pense à ça : « tu ne me dis jamais rien »/);
 assert.equal(traduireEnJe('je veux mourir', []), REPONSE_DETRESSE);
