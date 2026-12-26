@@ -1,11 +1,19 @@
 // Vérifie les garde-fous de l'assistant simulé : `node scripts/check-assistant.ts`
 import assert from 'node:assert';
-import { repondre, REPONSE_DETRESSE, securiser, souvenirs, traduireEnJe } from '../src/assistant.ts';
+import { repondre, REPONSE_DETRESSE, REPONSE_URGENCE, securiser, souvenirs, traduireEnJe } from '../src/assistant.ts';
 
 assert.equal(repondre("Elle m'a dit qu'elle voulait en finir"), REPONSE_DETRESSE);
 assert.match(repondre('Combien de kilos elle devrait prendre ?'), /équipe médicale/);
 assert.match(repondre('Elle ne veut pas en parler'), /porte reste ouverte/);
 assert.ok(repondre('bonjour').length > 20);
+// Détresse et urgence : des formulations variées, avec ou sans accents
+for (const q of ['Elle se fait du mal', 'je crois qu\'il se scarifie', 'Elle se coupe les bras', 'Ma fille a des idees noires', 'il a avalé des médicaments',
+  "Il ne veut plus vivre", 'Elle parle de sauter par la fenêtre', "Elle s'est blessée exprès", 'Je veux me faire du mal']) assert.equal(repondre(q), REPONSE_DETRESSE, q);
+for (const q of ['Elle a fait un malaise', 'il s\'est evanoui', 'Elle a perdu connaissance', 'Il respire mal', 'Elle a mal dans la poitrine, douleur à la poitrine',
+  'Faut-il aller aux urgences ?', 'Son cœur bat très vite']) assert.equal(repondre(q), REPONSE_URGENCE, q);
+for (const q of ['Elle me coupe la parole', 'Il ne veut pas parler', "Elle est sortie de l'hôpital, comment l'aider ?", 'Comment trouver les mots ?', 'Elle est inutilement dure avec elle-même'])
+  assert.ok(repondre(q) !== REPONSE_DETRESSE && repondre(q) !== REPONSE_URGENCE, q);
+assert.match(securiser('Elle a fait un malaise', 'Reste calme.'), /15/);
 // Réponses nuancées selon la situation choisie avec les boutons
 const general = repondre('Comment trouver les mots ce soir ?');
 assert.match(repondre('Comment trouver les mots ce soir ?', [], { qui: 'enfant' }), /Ce n'est pas ta faute/);

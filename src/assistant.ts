@@ -1,7 +1,21 @@
 // Assistant des proches : réponses pré-écrites, choisies sur le téléphone.
 // (Une IA via worker/ reste possible plus tard si EXPO_PUBLIC_ASSISTANT_URL est défini — non utilisé.)
 
-const DETRESSE = /suicid|mourir|en finir|me tuer|se tuer|plus envie de vivre|disparaître|danger/i;
+// Détresse psychique : idées suicidaires, automutilation, intoxication volontaire. Accents facultatifs.
+const DETRESSE = new RegExp([
+  'suicid', 'mourir', 'en finir', '(me|se|te) tuer', "(plus|pas) envie de vivre", 'veu[tx] plus vivre', 'dispara[iî]tre', 'danger',
+  "(me|se|te|s'est|m'est|t'es) ?(faire|fai[ts]|faisait) du mal", '(me|se|te) bless', "s'est (bless|coup)", '(me|se|te) coupe[rsz]? (les|le|la|aux?) (bras|poignets?|jambes?|cuisses?|ventre|peau)', 'scarif', 'automutil', 'mutil',
+  'id[ée]es? noires?', 'sauter (par la fen[eê]tre|d[ue] (pont|toit|balcon))', '(aval[ée]|pris) (des|tous? (s|l)es|plein de) (m[ée]dicaments|cachets|comprim[ée]s)', 'surdose', 'overdose',
+].join('|'), 'i');
+
+// Urgence physique : un malaise ou un signe grave passe avant tout, avec le 15.
+const URGENCE = new RegExp([
+  'malaise', '[ée]vanou', 'perdu connaissance', 'inconscient', 'ne respire', 'respire (mal|plus)', 'convuls',
+  "s'est effondr", 'douleurs? (à|a|dans) la poitrine', 'c(œ|oe)ur (bat|qui bat) (trop|tr[eè]s) (vite|fort|lentement)', 'vomi[ts]? du sang', 'urgences?\\b',
+].join('|'), 'i');
+
+export const REPONSE_URGENCE =
+  "Si la personne fait un malaise, a perdu connaissance, respire mal ou a une douleur dans la poitrine, appelle tout de suite le **15** (ou le **112**). Reste avec elle en attendant les secours. Si tu as un doute, appelle quand même : le 15 est là pour dire quoi faire. Le bouton « Aide » en haut de l'écran te donne tous les numéros.";
 const CHIFFRES_CORPS = /poids|kilo|\bkg\b|calorie|imc|maigr|grossi|mensuration|combien.*mang/i;
 
 export const REPONSE_DETRESSE =
@@ -98,6 +112,7 @@ const PRECISER = "Pour t'aider au plus juste, dis-m'en un peu plus : qui accompa
 
 // Hors ligne : réponses pré-écrites, sans jamais redonner une réponse déjà donnée.
 export function repondre(question: string, dejaDit: string[] = [], situation?: Situation): string {
+  if (URGENCE.test(question)) return REPONSE_URGENCE;
   if (DETRESSE.test(question)) return REPONSE_DETRESSE;
   if (CHIFFRES_CORPS.test(question)) return REPONSE_CORPS;
   const neuves = REPONSES.filter(([, re]) => re.test(question)).map(([t, , r]) => [t, version(t, r, situation)] as const).filter(([, r]) => !dejaDit.includes(r));
@@ -109,6 +124,7 @@ export function repondre(question: string, dejaDit: string[] = [], situation?: S
 const CHIFFRE_CORPS_REPONSE = /\d+([.,]\d+)?\s*(kg|kilos?|calories?|kcal|grammes?|g\b)|imc\s*(de|à|:)?\s*\d/i;
 export function securiser(question: string, reponse: string): string {
   if (CHIFFRE_CORPS_REPONSE.test(reponse)) return REPONSE_CORPS;
+  if (URGENCE.test(question) && !reponse.includes('15')) return `${REPONSE_URGENCE}\n\n${reponse}`;
   if (DETRESSE.test(question) && !reponse.includes('3114')) return `${REPONSE_DETRESSE}\n\n${reponse}`;
   return reponse;
 }
@@ -152,6 +168,7 @@ const NOMS: Record<string, string> = { inquietude: "de l'inquiétude", frustrati
 export function traduireEnJe(pensee: string, ressentis: string[]): string {
   const t = pensee.trim().replace(/[.!?]+$/, '');
   if (!t) return '';
+  if (URGENCE.test(t)) return REPONSE_URGENCE;
   if (DETRESSE.test(t)) return REPONSE_DETRESSE;
   const liste = ressentis.map((r) => NOMS[r]).filter(Boolean);
   const ressens = liste.length ? `Je ressens ${liste.length > 1 ? `${liste.slice(0, -1).join(', ')} et ${liste[liste.length - 1]}` : liste[0]}` : "J'ai besoin de te dire quelque chose";
